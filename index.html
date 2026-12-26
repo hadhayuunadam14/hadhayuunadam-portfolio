@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Personal creative portfolio of Hadhayuun Adam.">
+    <title>Hadhayuun Adam — Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HERO / LANDING PAGE -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+
+            <!-- ROTATING LOGO -->
+            <div class="hero-top">
+                <div class="hero-logo">
+                    <img
+                        src="assets/hadhayuunadam-logo.png"
+                        alt="Hadhayuunadam Logo"
+                    >
+                </div>
+            </div>
+
+            <p class="eyebrow">PERSONAL CREATIVE</p>
+
+            <h1 class="hero-title">
+                <img src="assets/portfolio-title.png" alt="Portfolio">
+            </h1>
+
+            <p class="hero-subtitle">
+                GRAPHIC DESIGN / VISUAL EXPLORATION
+            </p>
+
+            <div class="hero-line"></div>
+
+            <nav class="navigation">
+                <a href="#about">ABOUT ME</a>
+                <a href="#education">EDUCATION</a>
+                <a href="#works">MY WORKS</a>
+                <a href="#contact">CONTACT</a>
+            </nav>
+
+            <div class="hero-bottom">
+                <span>DESIGN / BRANDING / VISUAL</span>
+                <span>SCROLL TO EXPLORE ↓</span>
+            </div>
+
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- ABOUT ME -->
+        <section class="section about" id="about">
+
+            <p class="section-label">01 / ABOUT ME</p>
+
+            <div class="about-content">
+
+                <div class="profile-photo"></div>
+
+                <div class="about-text">
+
+                    <h2>Hadhayuun Adam D.</h2>
+
+                    <p>
+                        I'm Hadhayuun Adam, a creative enthusiast interested
+                        in graphic design and visual communication.
+                    </p>
+
+                    <p>
+                        I enjoy exploring visual ideas through branding,
+                        typography, and merchandise design, drawing
+                        inspiration from football culture and music artwork.
+                    </p>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- EDUCATION & EXPERIENCE -->
+        <section class="section education" id="education">
+
+            <p class="section-label">02 / EDUCATION & EXPERIENCE</p>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <h3>EDUCATION</h3>
+                    <h4>Universitas Muhammadiyah Malang</h4>
+                    <p>S1 Informatika</p>
+                    <p>2024 – Present</p>
+                </div>
+
+                <div class="info-item">
+                    <h3>EXPERIENCE</h3>
+                    <h4>South Haven</h4>
+                    <p>Brand Owner & Designer</p>
+                    <p>2024 – Present</p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SELECTED WORKS -->
+        <section class="section works" id="works">
+
+            <p class="section-label">03 / SELECTED WORKS</p>
+
+            <div class="works-grid">
+
+                <a href="LINK_BEHANCE_PROJECT_1"
+                   class="project-card"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <div class="project-image">
+                        <img src="assets/project-01.jpg" alt="Project 01">
+                    </div>
+
+                    <div class="project-info">
+                        <h3>Project 01</h3>
+                        <p>Graphic Design / Visual Exploration</p>
+                    </div>
+
+                </a>
+
+
+                <a href="LINK_BEHANCE_PROJECT_2"
+                   class="project-card"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <div class="project-image">
+                        <img src="assets/project-02.jpg" alt="Project 02">
+                    </div>
+
+                    <div class="project-info">
+                        <h3>Project 02</h3>
+                        <p>Branding / Merchandise Design</p>
+                    </div>
+
+                </a>
+
+
+                <a href="LINK_BEHANCE_PROJECT_3"
+                   class="project-card"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <div class="project-image">
+                        <img src="assets/project-03.jpg" alt="Project 03">
+                    </div>
+
+                    <div class="project-info">
+                        <h3>Project 03</h3>
+                        <p>Typography / Poster Design</p>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTACT -->
+        <section class="section contact" id="contact">
+
+            <p class="section-label">04 / GET IN TOUCH</p>
+
+            <h2>Let's work together.</h2>
+
+            <div class="contact-grid">
+
+                <div>
+                    <h3>EMAIL</h3>
+                    <a href="mailto:hadhayuunadam97@gmail.com">
+                        hadhayuunadam97@gmail.com
+                    </a>
+                </div>
+
+                <div>
+                    <h3>INSTAGRAM</h3>
+                    <a href="https://www.instagram.com/hadhayuunadam/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        @hadhayuunadam
+                    </a>
+                </div>
+
+                <div>
+                    <h3>BEHANCE</h3>
+                    <a href="https://www.behance.net/hadhayuunadam"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        hadhayuunadam
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h3>HADHAYUUNADAM</h3>
+
+        <p>© 2026 Hadhayuun Adam. All rights reserved.</p>
+
+    </footer>
+
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://umwrzxrizkexxsmxyzxa.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_JJCH5QjNUvAQqBf-T7ksRA_CkiIdOMC";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+    </script>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

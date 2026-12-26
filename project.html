@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Project detail — Hadhayuun Adam Portfolio.">
+    <title>Project Detail — Hadhayuun Adam</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .project-detail {
+            min-height: 100vh;
+            padding: 60px 8%;
+            background: #f2f2f2;
+            color: #17152d;
+        }
+
+        .detail-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(23, 21, 45, .25);
+        }
+
+        .detail-top a {
+            color: inherit;
+            text-decoration: none;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .detail-top a:hover {
+            opacity: .5;
+        }
+
+        .detail-top span {
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .detail-heading {
+            padding: 85px 0 55px;
+        }
+
+        .detail-category {
+            font-family: monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .detail-heading h1 {
+            font-size: clamp(42px, 8vw, 100px);
+            line-height: 1;
+            overflow-wrap: anywhere;
+            margin-bottom: 25px;
+        }
+
+        .detail-description {
+            max-width: 750px;
+            font-size: 16px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        /* PROJECT GALLERY */
+
+        .detail-gallery {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            width: 100%;
+            padding-top: 10px;
+        }
+
+        .detail-gallery img {
+            display: block;
+            width: 100%;
+            max-width: 700px;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            object-fit: contain;
+            background: transparent;
+        }
+
+        .detail-loading,
+        .detail-error {
+            padding: 100px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        /* PROJECT NAVIGATION */
+
+        .project-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+            margin-top: 80px;
+            padding: 30px 0;
+            border-top: 1px solid rgba(23, 21, 45, .25);
+            border-bottom: 1px solid rgba(23, 21, 45, .25);
+        }
+
+        .project-navigation a {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            color: #17152d;
+            text-decoration: none;
+            max-width: 45%;
+            transition: opacity .3s ease;
+        }
+
+        .project-navigation a:hover {
+            opacity: .5;
+        }
+
+        .project-navigation .next-project {
+            text-align: right;
+            margin-left: auto;
+        }
+
+        .nav-label {
+            font-family: monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+            opacity: .6;
+        }
+
+        .nav-title {
+            font-size: clamp(16px, 2vw, 24px);
+            font-weight: bold;
+        }
+
+        .detail-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 70px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(23, 21, 45, .25);
+            font-family: monospace;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            .project-detail {
+                padding: 30px 6%;
+            }
+
+            .detail-top {
+                align-items: flex-start;
+            }
+
+            .detail-top span {
+                text-align: right;
+                font-size: 10px;
+            }
+
+            .detail-heading {
+                padding: 65px 0 35px;
+            }
+
+            .project-navigation {
+                gap: 15px;
+                margin-top: 50px;
+            }
+
+            .detail-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="project-detail">
+
+        <div class="detail-top">
+            <a href="index.html#works">← BACK TO PORTFOLIO</a>
+            <span>HADHAYUUN ADAM / PROJECT ARCHIVE</span>
+        </div>
+
+        <section class="detail-heading">
+            <p class="detail-category" id="projectCategory">
+                LOADING PROJECT
+            </p>
+
+            <h1 id="projectTitle">Please wait...</h1>
+
+            <p class="detail-description" id="projectDescription"></p>
+        </section>
+
+        <section class="detail-gallery" id="projectGallery">
+            <p class="detail-loading">Loading project gallery...</p>
+        </section>
+
+        <nav class="project-navigation" id="projectNavigation" hidden>
+            <a href="#" id="previousProject">
+                <span class="nav-label">← PREVIOUS PROJECT</span>
+                <span class="nav-title" id="previousTitle"></span>
+            </a>
+
+            <a href="#" id="nextProject" class="next-project">
+                <span class="nav-label">NEXT PROJECT →</span>
+                <span class="nav-title" id="nextTitle"></span>
+            </a>
+        </nav>
+
+        <footer class="detail-footer">
+            <span>HADHAYUUNADAM</span>
+            <span>© 2026 Hadhayuun Adam. All rights reserved.</span>
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://umwrzxrizkexxsmxyzxa.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_JJCH5QjNUvAQqBf-T7ksRA_CkiIdOMC";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        async function loadProject() {
+
+            const params = new URLSearchParams(window.location.search);
+            const slug = params.get("slug");
+
+            const titleElement = document.getElementById("projectTitle");
+            const categoryElement = document.getElementById("projectCategory");
+            const descriptionElement = document.getElementById("projectDescription");
+            const galleryElement = document.getElementById("projectGallery");
+
+            if (!slug) {
+                titleElement.textContent = "Project not found";
+                categoryElement.textContent = "ERROR";
+                galleryElement.innerHTML =
+                    '<p class="detail-error">Project URL is missing its slug.</p>';
+                return;
+            }
+
+            const { data: project, error } = await supabaseClient
+                .from("projects")
+                .select("*")
+                .eq("slug", slug)
+                .eq("status", "published")
+                .single();
+
+            if (error || !project) {
+                titleElement.textContent = "Project not found";
+                categoryElement.textContent = "404 / NOT FOUND";
+                galleryElement.innerHTML =
+                    '<p class="detail-error">This project is unavailable or has not been published.</p>';
+                return;
+            }
+
+            document.title = project.title + " — Hadhayuun Adam";
+
+            titleElement.textContent = project.title;
+            categoryElement.textContent = project.category || "Creative Project";
+            descriptionElement.textContent =
+                project.description || project.short_description || "";
+
+            // LOAD PROJECT GALLERY
+
+            const { data: images, error: imageError } = await supabaseClient
+                .from("project_images")
+                .select("image_url, alt_text, sort_order")
+                .eq("project_id", project.id)
+                .order("sort_order", { ascending: true });
+
+            if (imageError) {
+                console.error("Gallery error:", imageError);
+            }
+
+            let galleryImages = images || [];
+
+            if (galleryImages.length === 0 && project.cover_image_url) {
+                galleryImages = [{
+                    image_url: project.cover_image_url,
+                    alt_text: project.title
+                }];
+            }
+
+            if (galleryImages.length === 0) {
+                galleryElement.innerHTML =
+                    '<p class="detail-error">No images available for this project.</p>';
+            } else {
+                galleryElement.innerHTML = galleryImages.map((image) => {
+                    const img = document.createElement("img");
+
+                    img.src = image.image_url;
+                    img.alt = image.alt_text || project.title;
+                    img.loading = "lazy";
+
+                    return img.outerHTML;
+                }).join("");
+            }
+
+            // LOAD PREVIOUS AND NEXT PROJECTS
+
+            const { data: projects, error: projectsError } = await supabaseClient
+                .from("projects")
+                .select("title, slug")
+                .eq("status", "published")
+                .order("sort_order", { ascending: true })
+                .order("created_at", { ascending: false });
+
+            if (projectsError || !projects) {
+                console.error("Project navigation error:", projectsError);
+                return;
+            }
+
+            const currentIndex = projects.findIndex(
+                item => item.slug === slug
+            );
+
+            if (currentIndex === -1) return;
+
+            const previous = projects[currentIndex - 1];
+            const next = projects[currentIndex + 1];
+
+            const navigation = document.getElementById("projectNavigation");
+            const previousLink = document.getElementById("previousProject");
+            const nextLink = document.getElementById("nextProject");
+
+            if (previous) {
+                previousLink.href =
+                    "project.html?slug=" + encodeURIComponent(previous.slug);
+
+                document.getElementById("previousTitle").textContent =
+                    previous.title;
+            } else {
+                previousLink.style.display = "none";
+            }
+
+            if (next) {
+                nextLink.href =
+                    "project.html?slug=" + encodeURIComponent(next.slug);
+
+                document.getElementById("nextTitle").textContent =
+                    next.title;
+            } else {
+                nextLink.style.display = "none";
+            }
+
+            navigation.hidden = false;
+        }
+
+        loadProject();
+    </script>
+
+</body>
+</html>

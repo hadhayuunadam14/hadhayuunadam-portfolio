@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — Hadhayuun Adam</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #101d49;
+            color: #fffdf4;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 45px 35px;
+            border: 1px solid rgba(255,255,255,.2);
+            background: rgba(255,255,255,.06);
+        }
+
+        .label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #e8ff35;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #b8c2dc;
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 22px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.2);
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #e8ff35;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #e8ff35;
+            color: #101d49;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e8ff35;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 28px;
+            color: #b8c2dc;
+            font-size: 12px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <p class="label">HADHAYUUN ADAM / ADMIN</p>
+
+        <h1>Welcome Back.</h1>
+
+        <p class="description">
+            Sign in to manage your creative portfolio.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">EMAIL ADDRESS</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="password">PASSWORD</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                SIGN IN
+            </button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            ← Back to portfolio
+        </a>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://umwrzxrizkexxsmxyzxa.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_JJCH5QjNUvAQqBf-T7ksRA_CkiIdOMC";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const loginForm = document.getElementById("loginForm");
+        const loginButton = document.getElementById("loginButton");
+        const message = document.getElementById("message");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            loginButton.disabled = true;
+            loginButton.textContent = "SIGNING IN...";
+            message.textContent = "";
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (error) {
+                message.textContent = "Login failed: " + error.message;
+                loginButton.disabled = false;
+                loginButton.textContent = "SIGN IN";
+                return;
+            }
+
+            if (data.user) {
+                window.location.href = "dashboard.html";
+            }
+        });
+    </script>
+
+</body>
+</html>
