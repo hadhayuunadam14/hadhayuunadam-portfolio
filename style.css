@@ -866,3 +866,92 @@ body::after {
         display: none;
     }
 }
+
+/* =================================
+   PORTFOLIO UPDATE - DECEMBER 2026
+================================= */
+
+/* PROFILE PHOTO FROM SUPABASE */
+
+.profile-photo {
+    overflow: hidden;
+}
+
+.profile-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.profile-photo.has-image::after {
+    content: none;
+}
+
+/* EDUCATION & EXPERIENCE LOGOS */
+
+.info-detail {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.info-logo {
+    width: 105px;
+    height: 105px;
+    flex: 0 0 105px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 800px;
+}
+
+.info-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+    animation: portfolioSpin 8s linear infinite;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.15));
+}
+
+.info-description {
+    min-width: 0;
+}
+
+.info-description h4 {
+    margin-bottom: 16px;
+}
+
+/* SELECTED WORKS - PORTRAIT 4:5 */
+
+.works-grid .project-image {
+    aspect-ratio: 4 / 5;
+}
+
+.works-grid .project-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .info-detail {
+        gap: 18px;
+    }
+
+    .info-logo {
+        width: 78px;
+        height: 78px;
+        flex-basis: 78px;
+    }
+
+    .info-description h4 {
+        font-size: 30px;
+    }
+}

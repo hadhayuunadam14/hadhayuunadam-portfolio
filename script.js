@@ -33,7 +33,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     animateCursor();
 
-
     // =====================================
     // 2. SCROLL ANIMATION
     // =====================================
@@ -65,9 +64,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-
     // =====================================
-    // 3. PROJECT MAGNETIC HOVER
+    // 3. PROJECT HOVER
     // =====================================
 
     function activateProjectHover() {
@@ -93,9 +91,63 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // =====================================
+    // 4. LOAD PROFILE PHOTO FROM SUPABASE
+    // =====================================
+
+    async function loadProfilePhoto() {
+
+        const container = document.querySelector(".profile-photo");
+
+        if (!container || typeof supabaseClient === "undefined") {
+            console.error("Profile container or Supabase client unavailable.");
+            return;
+        }
+
+        try {
+            const { data, error } = await supabaseClient
+                .storage
+                .from("project-images")
+                .list("profile");
+
+            if (error) throw error;
+
+            const photoExists = (data || []).some(
+                file => file.name === "profile-photo"
+            );
+
+            if (!photoExists) {
+                console.warn("Profile photo has not been uploaded.");
+                return;
+            }
+
+            const { data: publicData } = supabaseClient
+                .storage
+                .from("project-images")
+                .getPublicUrl("profile/profile-photo");
+
+            const image = document.createElement("img");
+
+            image.src = publicData.publicUrl + "?t=" + Date.now();
+            image.alt = "Hadhayuun Adam profile photo";
+            image.loading = "eager";
+
+            image.onload = () => {
+                container.replaceChildren(image);
+                container.classList.add("has-image");
+            };
+
+            image.onerror = () => {
+                console.error("Unable to display profile photo.");
+            };
+
+        } catch (error) {
+            console.error("Failed to load profile photo:", error);
+        }
+    }
 
     // =====================================
-    // 4. LOAD PROJECTS FROM SUPABASE
+    // 5. LOAD PROJECTS FROM SUPABASE
     // =====================================
 
     async function loadPortfolioProjects() {
@@ -110,6 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (typeof supabaseClient === "undefined") {
             worksGrid.innerHTML =
                 '<p>Database connection is unavailable.</p>';
+
             console.error("Supabase client was not found.");
             return;
         }
@@ -147,6 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         worksGrid.innerHTML = data.map((project) => {
 
             const title = escapeHTML(project.title);
+
             const category = escapeHTML(
                 project.category || "Creative Project"
             );
@@ -175,6 +229,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <div class="project-info">
                         <h3>${title}</h3>
                         <p>${category}</p>
+
                         ${description
                             ? `<p>${description}</p>`
                             : ""
@@ -190,9 +245,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         activateProjectHover();
     }
 
-
     // =====================================
-    // 5. SAFE HTML TEXT
+    // 6. SAFE HTML TEXT
     // =====================================
 
     function escapeHTML(value) {
@@ -205,9 +259,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         })[char]);
     }
 
-
     // =====================================
-    // 6. SMOOTH NAVIGATION
+    // 7. SMOOTH NAVIGATION
     // =====================================
 
     document.querySelectorAll('.navigation a[href^="#"]').forEach((link) => {
@@ -230,12 +283,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     });
 
-
     // =====================================
-    // 7. INITIALIZE
+    // 8. INITIALIZE
     // =====================================
 
     activateMotion();
-    await loadPortfolioProjects();
+
+    await Promise.all([
+        loadProfilePhoto(),
+        loadPortfolioProjects()
+    ]);
 
 });
