@@ -272,6 +272,68 @@
             overflow-wrap: anywhere;
         }
 
+        /* BACKGROUND MUSIC MANAGER */
+        .music-manager {
+            max-width: 620px;
+        }
+
+        .music-preview {
+            width: 100%;
+            margin: 14px 0;
+        }
+
+        .music-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .music-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .music-toggle input {
+            width: auto;
+            accent-color: #1717d9;
+        }
+
+        .music-volume {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .music-volume input {
+            padding: 0;
+            accent-color: #1717d9;
+        }
+
+        .music-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .delete-music {
+            padding: 13px 16px;
+            background: #ffe8e8;
+            color: #c22;
+            border: none;
+        }
+
+        #musicMessage {
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
         .project-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -367,6 +429,10 @@
                 grid-template-columns: 1fr;
             }
 
+            .music-controls {
+                grid-template-columns: 1fr;
+            }
+
             .field.full {
                 grid-column: auto;
             }
@@ -452,6 +518,70 @@
 
             <p id="profileMessage"></p>
 
+        </div>
+    </section>
+
+    <!-- BACKGROUND MUSIC MANAGEMENT -->
+    <section class="panel">
+        <h2>Background Music</h2>
+
+        <div class="music-manager">
+            <label for="musicTitle">TRACK TITLE</label>
+            <input
+                type="text"
+                id="musicTitle"
+                maxlength="100"
+                placeholder="Example: Somewhere Along Our Way"
+            >
+
+            <label for="musicInput" style="margin-top:18px;">
+                UPLOAD MP3 FILE
+            </label>
+            <input
+                type="file"
+                id="musicInput"
+                accept=".mp3,audio/mpeg"
+            >
+
+            <small>
+                MP3 only. Maximum file size: 15 MB.
+                Uploading a new track replaces the current soundtrack.
+            </small>
+
+            <audio id="musicPreview" class="music-preview" controls preload="none" hidden></audio>
+
+            <div class="music-controls">
+                <label class="music-toggle">
+                    <input type="checkbox" id="musicEnabled">
+                    ENABLE MUSIC ON PUBLIC WEBSITE
+                </label>
+
+                <div>
+                    <label for="musicVolume">DEFAULT VOLUME</label>
+                    <div class="music-volume">
+                        <input
+                            type="range"
+                            id="musicVolume"
+                            min="0"
+                            max="50"
+                            value="18"
+                        >
+                        <strong id="musicVolumeValue">18%</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="music-actions">
+                <button type="button" class="save-button" id="saveMusicButton">
+                    SAVE MUSIC SETTINGS
+                </button>
+
+                <button type="button" class="delete-music" id="deleteMusicButton">
+                    DELETE TRACK
+                </button>
+            </div>
+
+            <p id="musicMessage"></p>
         </div>
     </section>
 
@@ -619,6 +749,185 @@ const profileInput = document.getElementById("profileInput");
 const profilePreview = document.getElementById("profilePreview");
 const profileEmpty = document.getElementById("profileEmpty");
 const profileMessage = document.getElementById("profileMessage");
+
+// =====================================
+// BACKGROUND MUSIC MANAGEMENT
+// =====================================
+
+const MUSIC_BUCKET = "portfolio-audio";
+const MUSIC_PATH = "background/current-track.mp3";
+
+const musicInput = document.getElementById("musicInput");
+const musicTitleInput = document.getElementById("musicTitle");
+const musicEnabledInput = document.getElementById("musicEnabled");
+const musicVolumeInput = document.getElementById("musicVolume");
+const musicVolumeValue = document.getElementById("musicVolumeValue");
+const musicPreview = document.getElementById("musicPreview");
+const musicMessage = document.getElementById("musicMessage");
+
+let currentMusicPath = null;
+
+function setMusicMessage(text, isError = false) {
+    musicMessage.textContent = text;
+    musicMessage.style.color = isError ? "#c22" : "#287b29";
+}
+
+musicVolumeInput.addEventListener("input", () => {
+    musicVolumeValue.textContent = musicVolumeInput.value + "%";
+    musicPreview.volume = Number(musicVolumeInput.value) / 100;
+});
+
+async function loadMusicSettings() {
+    const { data, error } = await supabaseClient
+        .from("site_settings")
+        .select("*")
+        .eq("setting_key", "background_music")
+        .maybeSingle();
+
+    if (error) {
+        setMusicMessage("Failed to load music settings: " + error.message, true);
+        return;
+    }
+
+    if (!data) {
+        setMusicMessage("Music settings are not configured yet.", true);
+        return;
+    }
+
+    currentMusicPath = data.music_storage_path || null;
+    musicTitleInput.value = data.music_title || "Portfolio Soundtrack";
+    musicEnabledInput.checked = Boolean(data.music_enabled);
+    musicVolumeInput.value = Math.round(Number(data.music_volume ?? 0.18) * 100);
+    musicVolumeValue.textContent = musicVolumeInput.value + "%";
+
+    if (currentMusicPath) {
+        const { data: publicData } = supabaseClient.storage
+            .from(MUSIC_BUCKET)
+            .getPublicUrl(currentMusicPath);
+
+        musicPreview.src = publicData.publicUrl + "?t=" + Date.now();
+        musicPreview.hidden = false;
+        musicPreview.volume = Number(musicVolumeInput.value) / 100;
+        setMusicMessage("Current soundtrack is loaded.");
+    } else {
+        musicPreview.removeAttribute("src");
+        musicPreview.load();
+        musicPreview.hidden = true;
+        setMusicMessage("No soundtrack uploaded yet.");
+    }
+}
+
+document.getElementById("saveMusicButton").addEventListener("click", async () => {
+    const button = document.getElementById("saveMusicButton");
+    const file = musicInput.files[0];
+    const title = musicTitleInput.value.trim() || "Portfolio Soundtrack";
+
+    if (file && file.type !== "audio/mpeg" && !file.name.toLowerCase().endsWith(".mp3")) {
+        setMusicMessage("Please upload an MP3 file.", true);
+        return;
+    }
+
+    if (file && file.size > 15 * 1024 * 1024) {
+        setMusicMessage("The MP3 file must be 15 MB or smaller.", true);
+        return;
+    }
+
+    if (!file && !currentMusicPath && musicEnabledInput.checked) {
+        setMusicMessage("Upload a soundtrack before enabling music.", true);
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "SAVING...";
+    setMusicMessage("Saving soundtrack settings...");
+
+    try {
+        let storagePath = currentMusicPath;
+
+        if (file) {
+            const { error: uploadError } = await supabaseClient.storage
+                .from(MUSIC_BUCKET)
+                .upload(MUSIC_PATH, file, {
+                    upsert: true,
+                    contentType: "audio/mpeg",
+                    cacheControl: "0"
+                });
+
+            if (uploadError) throw uploadError;
+            storagePath = MUSIC_PATH;
+        }
+
+        const settings = {
+            setting_key: "background_music",
+            music_enabled: musicEnabledInput.checked && Boolean(storagePath),
+            music_title: title,
+            music_storage_path: storagePath,
+            music_volume: Number(musicVolumeInput.value) / 100,
+            updated_at: new Date().toISOString()
+        };
+
+        const { error: saveError } = await supabaseClient
+            .from("site_settings")
+            .upsert(settings, { onConflict: "setting_key" });
+
+        if (saveError) throw saveError;
+
+        currentMusicPath = storagePath;
+        musicInput.value = "";
+        await loadMusicSettings();
+        setMusicMessage("Background music settings saved successfully.");
+
+    } catch (error) {
+        console.error("Music save failed:", error);
+        setMusicMessage("Save failed: " + error.message, true);
+    } finally {
+        button.disabled = false;
+        button.textContent = "SAVE MUSIC SETTINGS";
+    }
+});
+
+document.getElementById("deleteMusicButton").addEventListener("click", async () => {
+    if (!currentMusicPath) {
+        setMusicMessage("There is no soundtrack to delete.", true);
+        return;
+    }
+
+    if (!confirm("Delete the current soundtrack? This cannot be undone.")) return;
+
+    const button = document.getElementById("deleteMusicButton");
+    button.disabled = true;
+    setMusicMessage("Deleting soundtrack...");
+
+    try {
+        const { error: removeError } = await supabaseClient.storage
+            .from(MUSIC_BUCKET)
+            .remove([currentMusicPath]);
+
+        if (removeError) throw removeError;
+
+        const { error: updateError } = await supabaseClient
+            .from("site_settings")
+            .update({
+                music_enabled: false,
+                music_storage_path: null,
+                updated_at: new Date().toISOString()
+            })
+            .eq("setting_key", "background_music");
+
+        if (updateError) throw updateError;
+
+        currentMusicPath = null;
+        musicInput.value = "";
+        await loadMusicSettings();
+        setMusicMessage("Soundtrack deleted successfully.");
+
+    } catch (error) {
+        console.error("Music delete failed:", error);
+        setMusicMessage("Delete failed: " + error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+});
 
 async function loadProfilePhoto() {
     const { data, error } = await supabaseClient.storage
@@ -1346,6 +1655,7 @@ async function startDashboard() {
 
     await loadProjects();
     await loadProfilePhoto();
+    await loadMusicSettings();
 }
 
 startDashboard();

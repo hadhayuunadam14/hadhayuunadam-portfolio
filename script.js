@@ -294,4 +294,153 @@ document.addEventListener("DOMContentLoaded", async () => {
         loadPortfolioProjects()
     ]);
 
+    // =====================================
+    // 9. BACKGROUND MUSIC PLAYER
+    // =====================================
+
+    async function loadBackgroundMusic() {
+
+        if (typeof supabaseClient === "undefined") {
+            console.error("Supabase client is unavailable for background music.");
+            return;
+        }
+
+        try {
+            const { data: settings, error } = await supabaseClient
+                .from("site_settings")
+                .select("music_enabled, music_title, music_storage_path, music_volume")
+                .eq("setting_key", "background_music")
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!settings || !settings.music_enabled || !settings.music_storage_path) {
+                return;
+            }
+
+            const { data: publicData } = supabaseClient
+                .storage
+                .from("portfolio-audio")
+                .getPublicUrl(settings.music_storage_path);
+
+            if (!publicData || !publicData.publicUrl) {
+                throw new Error("Public audio URL could not be created.");
+            }
+
+            const player = document.createElement("div");
+            player.className = "music-player";
+            player.setAttribute("aria-label", "Background music player");
+
+            player.innerHTML = `
+                <button class="music-player-button" type="button"
+                        aria-label="Play background music" title="Play music">
+                    ▶
+                </button>
+
+                <div class="music-player-copy">
+                    <div class="music-player-label">PORTFOLIO SOUNDTRACK</div>
+                    <div class="music-player-title"></div>
+                    <div class="music-player-status" aria-live="polite">READY TO PLAY</div>
+                </div>
+
+                <input class="music-player-volume" type="range"
+                       min="0" max="100" step="1"
+                       aria-label="Music volume" title="Music volume">
+            `;
+
+            const titleElement = player.querySelector(".music-player-title");
+            const statusElement = player.querySelector(".music-player-status");
+            const playButton = player.querySelector(".music-player-button");
+            const volumeControl = player.querySelector(".music-player-volume");
+
+            titleElement.textContent =
+                settings.music_title || "Portfolio Soundtrack";
+
+            const savedVolume = Number(settings.music_volume);
+
+            const initialVolume = Number.isFinite(savedVolume)
+                ? Math.min(1, Math.max(0, savedVolume))
+                : 0.18;
+
+            volumeControl.value = String(Math.round(initialVolume * 100));
+
+            const audio = new Audio();
+
+            audio.src = publicData.publicUrl + "?t=" + Date.now();
+            audio.preload = "none";
+            audio.loop = true;
+            audio.volume = initialVolume;
+
+            function updatePlayerState() {
+
+                const isPlaying = !audio.paused;
+
+                playButton.textContent = isPlaying ? "Ⅱ" : "▶";
+
+                playButton.setAttribute(
+                    "aria-label",
+                    isPlaying
+                        ? "Pause background music"
+                        : "Play background music"
+                );
+
+                playButton.title = isPlaying ? "Pause music" : "Play music";
+
+                statusElement.textContent =
+                    isPlaying ? "NOW PLAYING" : "PAUSED";
+            }
+
+            playButton.addEventListener("click", async () => {
+
+                if (audio.paused) {
+
+                    try {
+                        await audio.play();
+                        updatePlayerState();
+
+                    } catch (playError) {
+
+                        console.error(
+                            "Background music could not be played:",
+                            playError
+                        );
+
+                        statusElement.textContent = "PLAYBACK UNAVAILABLE";
+                    }
+
+                } else {
+
+                    audio.pause();
+                    updatePlayerState();
+
+                }
+
+            });
+
+            volumeControl.addEventListener("input", () => {
+                audio.volume = Number(volumeControl.value) / 100;
+            });
+
+            audio.addEventListener("play", updatePlayerState);
+            audio.addEventListener("pause", updatePlayerState);
+
+            audio.addEventListener("error", () => {
+                statusElement.textContent = "AUDIO COULD NOT LOAD";
+                console.error("Background audio failed to load.");
+            });
+
+            document.body.appendChild(player);
+
+        } catch (error) {
+
+            console.error(
+                "Failed to load background music settings:",
+                error
+            );
+
+        }
+    }
+
+    await loadBackgroundMusic();
+
 });
