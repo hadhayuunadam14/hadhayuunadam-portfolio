@@ -1,1665 +1,351 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard — Hadhayuun Adam</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f2f4f8;
-            color: #17152d;
-        }
-
-        button, input, textarea, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
-        .topbar {
-            background: #17152d;
-            color: white;
-            padding: 22px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .topbar h2 {
-            font-size: 17px;
-            letter-spacing: 1px;
-        }
-
-        .topbar span {
-            color: #e8ff35;
-            font-size: 11px;
-            margin-left: 8px;
-        }
-
-        .logout {
-            background: transparent;
-            color: white;
-            border: 1px solid #777;
-            padding: 10px 16px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 45px auto;
-            padding: 0 22px;
-        }
-
-        .heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 15px;
-        }
-
-        .heading h1 {
-            font-size: 30px;
-        }
-
-        .heading p {
-            color: #777;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .add-button, .save-button {
-            background: #1717d9;
-            color: white;
-            border: none;
-            padding: 13px 20px;
-        }
-
-        .panel {
-            background: white;
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 1px solid #e5e7ed;
-        }
-
-        .panel h2 {
-            font-size: 18px;
-            margin-bottom: 22px;
-        }
-
-        .profile-manager {
-            max-width: 330px;
-        }
-
-        .profile-preview {
-            width: 100%;
-            aspect-ratio: 4 / 5;
-            object-fit: cover;
-            border: 1px solid #e2e4eb;
-            background: #f2f4f8;
-            margin-bottom: 15px;
-            display: none;
-        }
-
-        .profile-empty {
-            padding: 45px 15px;
-            background: #f2f4f8;
-            border: 1px dashed #c9ccd5;
-            text-align: center;
-            font-size: 12px;
-            color: #777;
-            margin-bottom: 15px;
-        }
-
-        .profile-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .remove-profile {
-            padding: 13px 16px;
-            background: #ffe8e8;
-            color: #c22;
-            border: none;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .field.full {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            display: block;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 8px;
-            letter-spacing: .5px;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #d9dce5;
-            background: white;
-            color: #17152d;
-            outline: none;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            border-color: #1717d9;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        small {
-            display: block;
-            color: #777;
-            font-size: 11px;
-            line-height: 1.6;
-            margin-top: 8px;
-        }
-
-        .gallery-preview {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-            gap: 14px;
-            margin-top: 18px;
-        }
-
-        .gallery-item {
-            border: 1px solid #e2e4eb;
-            background: #fafafa;
-            overflow: hidden;
-        }
-
-        .gallery-item.cover {
-            border: 2px solid #1717d9;
-        }
-
-        .gallery-item img {
-            display: block;
-            width: 100%;
-            height: 125px;
-            object-fit: cover;
-            background: #e9eaf0;
-        }
-
-        .gallery-details {
-            padding: 10px;
-        }
-
-        .cover-label {
-            display: inline-block;
-            background: #1717d9;
-            color: white;
-            font-size: 9px;
-            padding: 5px 7px;
-            margin-bottom: 8px;
-        }
-
-        .gallery-name {
-            font-size: 10px;
-            color: #666;
-            overflow-wrap: anywhere;
-            margin-bottom: 9px;
-        }
-
-        .gallery-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-
-        .gallery-actions button {
-            border: none;
-            padding: 7px;
-            font-size: 10px;
-            background: #e9eaf0;
-            color: #17152d;
-        }
-
-        .gallery-actions .make-cover {
-            background: #e8eaff;
-            color: #1717d9;
-        }
-
-        .gallery-actions .remove-image {
-            background: #ffe8e8;
-            color: #c22;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 22px;
-        }
-
-        .cancel-button {
-            padding: 13px 20px;
-            background: #e9eaf0;
-            border: none;
-        }
-
-        #message, #profileMessage {
-            font-size: 13px;
-            margin-top: 15px;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-        }
-
-        /* BACKGROUND MUSIC MANAGER */
-        .music-manager {
-            max-width: 620px;
-        }
-
-        .music-preview {
-            width: 100%;
-            margin: 14px 0;
-        }
-
-        .music-controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            margin-top: 18px;
-        }
-
-        .music-toggle {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .music-toggle input {
-            width: auto;
-            accent-color: #1717d9;
-        }
-
-        .music-volume {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .music-volume input {
-            padding: 0;
-            accent-color: #1717d9;
-        }
-
-        .music-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .delete-music {
-            padding: 13px 16px;
-            background: #ffe8e8;
-            color: #c22;
-            border: none;
-        }
-
-        #musicMessage {
-            font-size: 13px;
-            margin-top: 15px;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-        }
-
-        .project-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .project-card {
-            background: white;
-            border: 1px solid #e5e7ed;
-            overflow: hidden;
-        }
-
-        .project-card img {
-            width: 100%;
-            height: 210px;
-            object-fit: cover;
-            display: block;
-            background: #e9eaf0;
-        }
-
-        .project-content {
-            padding: 20px;
-        }
-
-        .project-content h3 {
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-
-        .project-content p {
-            color: #777;
-            font-size: 12px;
-            line-height: 1.6;
-            margin-bottom: 12px;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 9px;
-            font-size: 10px;
-            font-weight: bold;
-            background: #e8ffdf;
-            color: #287b29;
-            margin-bottom: 15px;
-        }
-
-        .status.draft {
-            background: #fff1d6;
-            color: #93600a;
-        }
-
-        .card-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .card-actions button {
-            padding: 9px 13px;
-            border: none;
-            font-size: 11px;
-        }
-
-        .edit-button {
-            background: #e8eaff;
-            color: #1717d9;
-        }
-
-        .delete-button {
-            background: #ffe8e8;
-            color: #c22;
-        }
-
-        .empty {
-            grid-column: 1 / -1;
-            padding: 40px;
-            text-align: center;
-            background: white;
-            color: #777;
-            font-size: 13px;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 650px) {
-            .heading {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .form-grid, .project-list {
-                grid-template-columns: 1fr;
-            }
-
-            .music-controls {
-                grid-template-columns: 1fr;
-            }
-
-            .field.full {
-                grid-column: auto;
-            }
-
-            .topbar {
-                padding: 18px 20px;
-            }
-
-            .heading h1 {
-                font-size: 25px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Hadhayuun Adam</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f2f4f8;color:#17152d}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+.topbar{background:#17152d;color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}
+.topbar h2{font-size:17px;letter-spacing:1px}.topbar span{color:#e8ff35;font-size:11px;margin-left:8px}
+.logout{background:transparent;color:#fff;border:1px solid #777;padding:10px 16px}
+.container{max-width:1100px;margin:45px auto;padding:0 22px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+.heading h1{font-size:30px}.heading p{color:#777;font-size:13px;margin-top:8px}
+.add-button,.save-button{background:#1717d9;color:#fff;border:0;padding:13px 20px}
+.panel{background:#fff;padding:25px;margin-bottom:30px;border:1px solid #e5e7ed}.panel h2{font-size:18px;margin-bottom:22px}
+.profile-manager{max-width:330px}.profile-preview{width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid #e2e4eb;background:#f2f4f8;margin-bottom:15px;display:none}
+.profile-empty{padding:45px 15px;background:#f2f4f8;border:1px dashed #c9ccd5;text-align:center;font-size:12px;color:#777;margin-bottom:15px}
+.profile-actions,.music-actions,.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.remove-profile,.delete-music{padding:13px 16px;background:#ffe8e8;color:#c22;border:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field.full{grid-column:1/-1}
+label{display:block;font-size:11px;font-weight:bold;margin-bottom:8px;letter-spacing:.5px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #d9dce5;background:#fff;color:#17152d;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#1717d9}textarea{min-height:100px;resize:vertical}
+small{display:block;color:#777;font-size:11px;line-height:1.6;margin-top:8px}
+.gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px;margin-top:18px}
+.gallery-item{border:1px solid #e2e4eb;background:#fafafa;overflow:hidden}.gallery-item.cover{border:2px solid #1717d9}
+.gallery-item img{display:block;width:100%;height:125px;object-fit:cover;background:#e9eaf0}
+.gallery-details{padding:10px}.cover-label{display:inline-block;background:#1717d9;color:#fff;font-size:9px;padding:5px 7px;margin-bottom:8px}
+.gallery-name{font-size:10px;color:#666;overflow-wrap:anywhere;margin-bottom:9px}
+.gallery-actions{display:flex;flex-wrap:wrap;gap:5px}.gallery-actions button{border:0;padding:7px;font-size:10px;background:#e9eaf0;color:#17152d}
+.gallery-actions .make-cover{background:#e8eaff;color:#1717d9}.gallery-actions .remove-image{background:#ffe8e8;color:#c22}
+.cancel-button{padding:13px 20px;background:#e9eaf0;border:0}
+#message,#profileMessage,#musicMessage,#thumbnailMessage{font-size:13px;margin-top:15px;line-height:1.5;overflow-wrap:anywhere}
+.music-manager{max-width:620px}.music-preview{width:100%;margin:14px 0}
+.music-controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.music-toggle{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:bold}.music-toggle input{width:auto;accent-color:#1717d9}
+.music-volume{display:flex;align-items:center;gap:12px}.music-volume input{padding:0;accent-color:#1717d9}
+.project-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.project-card{background:#fff;border:1px solid #e5e7ed;overflow:hidden}.project-card img{width:100%;height:210px;object-fit:cover;display:block;background:#e9eaf0}
+.project-content{padding:20px}.project-content h3{font-size:17px;margin-bottom:8px}
+.project-content p{color:#777;font-size:12px;line-height:1.6;margin-bottom:12px}
+.status{display:inline-block;padding:6px 9px;font-size:10px;font-weight:bold;background:#e8ffdf;color:#287b29;margin-bottom:15px}
+.status.draft{background:#fff1d6;color:#93600a}.card-actions{display:flex;gap:8px}
+.card-actions button{padding:9px 13px;border:0;font-size:11px}.edit-button{background:#e8eaff;color:#1717d9}.delete-button{background:#ffe8e8;color:#c22}
+.empty{grid-column:1/-1;padding:40px;text-align:center;background:#fff;color:#777;font-size:13px}.hidden{display:none}
+.thumbnail-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.thumbnail-tools p{font-size:12px;color:#666;line-height:1.6;flex:1 1 300px}
+@media(max-width:650px){.heading{align-items:flex-start;flex-direction:column}.form-grid,.project-list,.music-controls{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:18px 20px}.heading h1{font-size:25px}}
+</style>
 </head>
-
 <body>
-
-<header class="topbar">
-    <h2>HADHAYUUNADAM <span>ADMIN</span></h2>
-    <button class="logout" id="logoutButton">LOG OUT</button>
-</header>
-
+<header class="topbar"><h2>HADHAYUUNADAM <span>ADMIN</span></h2><button class="logout" id="logoutButton">LOG OUT</button></header>
 <main class="container">
+<div class="heading"><div><h1>Portfolio Dashboard.</h1><p>Manage your creative projects and portfolio content.</p></div><button class="add-button" id="addButton">+ ADD NEW PROJECT</button></div>
 
-    <div class="heading">
-        <div>
-            <h1>Portfolio Dashboard.</h1>
-            <p>Manage your creative projects and portfolio content.</p>
-        </div>
+<section class="panel"><h2>Profile Photo</h2><div class="profile-manager">
+<img id="profilePreview" class="profile-preview" src="" alt="Profile Photo"><div id="profileEmpty" class="profile-empty">No profile photo uploaded yet.</div>
+<label for="profileInput">UPLOAD PROFILE PHOTO</label><input type="file" id="profileInput" accept="image/png,image/jpeg,image/webp">
+<small>Supported formats: JPG, PNG, WEBP. Uploading a new photo will replace the previous photo.</small>
+<div class="profile-actions"><button type="button" class="save-button" id="uploadProfileButton">UPLOAD PHOTO</button><button type="button" class="remove-profile" id="removeProfileButton">REMOVE PHOTO</button></div><p id="profileMessage"></p>
+</div></section>
 
-        <button class="add-button" id="addButton">
-            + ADD NEW PROJECT
-        </button>
-    </div>
+<section class="panel"><h2>Background Music</h2><div class="music-manager">
+<label for="musicTitle">TRACK TITLE</label><input type="text" id="musicTitle" maxlength="100" placeholder="Example: Somewhere Along Our Way">
+<label for="musicInput" style="margin-top:18px">UPLOAD MP3 FILE</label><input type="file" id="musicInput" accept=".mp3,audio/mpeg">
+<small>MP3 only. Maximum file size: 15 MB. Uploading a new track replaces the current soundtrack.</small>
+<audio id="musicPreview" class="music-preview" controls preload="none" hidden></audio>
+<div class="music-controls"><label class="music-toggle"><input type="checkbox" id="musicEnabled"> ENABLE MUSIC ON PUBLIC WEBSITE</label>
+<div><label for="musicVolume">DEFAULT VOLUME</label><div class="music-volume"><input type="range" id="musicVolume" min="0" max="50" value="18"><strong id="musicVolumeValue">18%</strong></div></div></div>
+<div class="music-actions"><button type="button" class="save-button" id="saveMusicButton">SAVE MUSIC SETTINGS</button><button type="button" class="delete-music" id="deleteMusicButton">DELETE TRACK</button></div><p id="musicMessage"></p>
+</div></section>
 
-    <!-- PROFILE PHOTO MANAGEMENT -->
-    <section class="panel">
-        <h2>Profile Photo</h2>
+<section class="panel"><h2>Image Optimization</h2><div class="thumbnail-tools">
+<p>Generate lightweight WebP thumbnails for existing projects. Original gallery images remain unchanged and are still used on project detail pages. This process can take time depending on the number and size of images.</p>
+<button type="button" class="save-button" id="generateThumbnailsButton">GENERATE OLD THUMBNAILS</button>
+</div><p id="thumbnailMessage"></p></section>
 
-        <div class="profile-manager">
-
-            <img
-                id="profilePreview"
-                class="profile-preview"
-                src=""
-                alt="Profile Photo"
-            >
-
-            <div id="profileEmpty" class="profile-empty">
-                No profile photo uploaded yet.
-            </div>
-
-            <label for="profileInput">UPLOAD PROFILE PHOTO</label>
-
-            <input
-                type="file"
-                id="profileInput"
-                accept="image/png,image/jpeg,image/webp"
-            >
-
-            <small>
-                Supported formats: JPG, PNG, WEBP.
-                Uploading a new photo will replace the previous photo.
-            </small>
-
-            <div class="profile-actions">
-                <button
-                    type="button"
-                    class="save-button"
-                    id="uploadProfileButton"
-                >
-                    UPLOAD PHOTO
-                </button>
-
-                <button
-                    type="button"
-                    class="remove-profile"
-                    id="removeProfileButton"
-                >
-                    REMOVE PHOTO
-                </button>
-            </div>
-
-            <p id="profileMessage"></p>
-
-        </div>
-    </section>
-
-    <!-- BACKGROUND MUSIC MANAGEMENT -->
-    <section class="panel">
-        <h2>Background Music</h2>
-
-        <div class="music-manager">
-            <label for="musicTitle">TRACK TITLE</label>
-            <input
-                type="text"
-                id="musicTitle"
-                maxlength="100"
-                placeholder="Example: Somewhere Along Our Way"
-            >
-
-            <label for="musicInput" style="margin-top:18px;">
-                UPLOAD MP3 FILE
-            </label>
-            <input
-                type="file"
-                id="musicInput"
-                accept=".mp3,audio/mpeg"
-            >
-
-            <small>
-                MP3 only. Maximum file size: 15 MB.
-                Uploading a new track replaces the current soundtrack.
-            </small>
-
-            <audio id="musicPreview" class="music-preview" controls preload="none" hidden></audio>
-
-            <div class="music-controls">
-                <label class="music-toggle">
-                    <input type="checkbox" id="musicEnabled">
-                    ENABLE MUSIC ON PUBLIC WEBSITE
-                </label>
-
-                <div>
-                    <label for="musicVolume">DEFAULT VOLUME</label>
-                    <div class="music-volume">
-                        <input
-                            type="range"
-                            id="musicVolume"
-                            min="0"
-                            max="50"
-                            value="18"
-                        >
-                        <strong id="musicVolumeValue">18%</strong>
-                    </div>
-                </div>
-            </div>
-
-            <div class="music-actions">
-                <button type="button" class="save-button" id="saveMusicButton">
-                    SAVE MUSIC SETTINGS
-                </button>
-
-                <button type="button" class="delete-music" id="deleteMusicButton">
-                    DELETE TRACK
-                </button>
-            </div>
-
-            <p id="musicMessage"></p>
-        </div>
-    </section>
-
-    <!-- PROJECT FORM -->
-    <section class="panel hidden" id="formPanel">
-
-        <h2 id="formTitle">Add New Project</h2>
-
-        <form id="projectForm">
-
-            <div class="form-grid">
-
-                <div class="field">
-                    <label>PROJECT TITLE</label>
-                    <input type="text" id="title" required
-                        placeholder="Example: South Haven">
-                </div>
-
-                <div class="field">
-                    <label>CATEGORY</label>
-                    <input type="text" id="category"
-                        placeholder="Example: Graphic Design">
-                </div>
-
-                <div class="field full">
-                    <label>SHORT DESCRIPTION</label>
-                    <input type="text" id="shortDescription"
-                        placeholder="A short introduction to your project">
-                </div>
-
-                <div class="field full">
-                    <label>PROJECT DESCRIPTION</label>
-                    <textarea id="description"
-                        placeholder="Tell more about this project..."></textarea>
-                </div>
-
-                <div class="field full">
-                    <label>PROJECT GALLERY</label>
-
-                    <input
-                        type="file"
-                        id="projectImages"
-                        accept="image/png,image/jpeg,image/webp"
-                        multiple
-                    >
-
-                    <small>
-                        Select multiple images. Choose a cover image for
-                        your project. You can also reorder or remove images.
-                    </small>
-
-                    <div class="gallery-preview" id="imagePreview"></div>
-                </div>
-
-                <div class="field full">
-                    <label>BEHANCE PROJECT URL</label>
-                    <input type="url" id="behanceUrl"
-                        placeholder="https://www.behance.net/gallery/...">
-                </div>
-
-                <div class="field">
-                    <label>PROJECT STATUS</label>
-                    <select id="status">
-                        <option value="draft">Draft</option>
-                        <option value="published">Published</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label>DISPLAY ORDER</label>
-                    <input type="number" id="sortOrder" value="0">
-                </div>
-
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="save-button" id="saveButton">
-                    SAVE PROJECT
-                </button>
-
-                <button type="button" class="cancel-button"
-                    id="cancelButton">
-                    CANCEL
-                </button>
-            </div>
-
-            <p id="message"></p>
-
-        </form>
-    </section>
-
-    <!-- PROJECT LIST -->
-    <section>
-        <h2 style="font-size:19px; margin-bottom:20px;">
-            Your Projects
-        </h2>
-
-        <div class="project-list" id="projectList">
-            <div class="empty">Loading projects...</div>
-        </div>
-    </section>
-
+<section class="panel hidden" id="formPanel"><h2 id="formTitle">Add New Project</h2>
+<form id="projectForm"><div class="form-grid">
+<div class="field"><label>PROJECT TITLE</label><input type="text" id="title" required placeholder="Example: South Haven"></div>
+<div class="field"><label>CATEGORY</label><input type="text" id="category" placeholder="Example: Graphic Design"></div>
+<div class="field full"><label>SHORT DESCRIPTION</label><input type="text" id="shortDescription" placeholder="A short introduction to your project"></div>
+<div class="field full"><label>PROJECT DESCRIPTION</label><textarea id="description" placeholder="Tell more about this project..."></textarea></div>
+<div class="field full"><label>PROJECT GALLERY</label><input type="file" id="projectImages" accept="image/png,image/jpeg,image/webp" multiple>
+<small>Select multiple images. Choose a cover image for your project. You can also reorder or remove images.</small><div class="gallery-preview" id="imagePreview"></div></div>
+<div class="field full"><label>BEHANCE PROJECT URL</label><input type="url" id="behanceUrl" placeholder="https://www.behance.net/gallery/..."></div>
+<div class="field"><label>PROJECT STATUS</label><select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
+<div class="field"><label>DISPLAY ORDER</label><input type="number" id="sortOrder" value="0"></div>
+</div><div class="form-actions"><button type="submit" class="save-button" id="saveButton">SAVE PROJECT</button><button type="button" class="cancel-button" id="cancelButton">CANCEL</button></div><p id="message"></p></form>
+</section>
+<section><h2 style="font-size:19px;margin-bottom:20px">Your Projects</h2><div class="project-list" id="projectList"><div class="empty">Loading projects...</div></div></section>
 </main>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://umwrzxrizkexxsmxyzxa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_JJCH5QjNUvAQqBf-T7ksRA_CkiIdOMC";
-const ADMIN_UID = "a4023a32-9d50-4bcc-a663-1cc7090fd60a";
+"use strict";
+const SUPABASE_URL="https://umwrzxrizkexxsmxyzxa.supabase.co";
+const SUPABASE_KEY="sb_publishable_JJCH5QjNUvAQqBf-T7ksRA_CkiIdOMC";
+const ADMIN_UID="a4023a32-9d50-4bcc-a663-1cc7090fd60a";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const formPanel=document.getElementById("formPanel"),projectForm=document.getElementById("projectForm"),projectList=document.getElementById("projectList"),message=document.getElementById("message"),imageInput=document.getElementById("projectImages"),imagePreview=document.getElementById("imagePreview");
+let currentUser=null,editingId=null,galleryItems=[];
+const PROFILE_PATH="profile/profile-photo",MUSIC_BUCKET="portfolio-audio",MUSIC_PATH="background/current-track.mp3",IMAGE_BUCKET="project-images";
+const profileInput=document.getElementById("profileInput"),profilePreview=document.getElementById("profilePreview"),profileEmpty=document.getElementById("profileEmpty"),profileMessage=document.getElementById("profileMessage");
+const musicInput=document.getElementById("musicInput"),musicTitleInput=document.getElementById("musicTitle"),musicEnabledInput=document.getElementById("musicEnabled"),musicVolumeInput=document.getElementById("musicVolume"),musicVolumeValue=document.getElementById("musicVolumeValue"),musicPreview=document.getElementById("musicPreview"),musicMessage=document.getElementById("musicMessage");
+let currentMusicPath=null;
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-const formPanel = document.getElementById("formPanel");
-const projectForm = document.getElementById("projectForm");
-const projectList = document.getElementById("projectList");
-const message = document.getElementById("message");
-const imageInput = document.getElementById("projectImages");
-const imagePreview = document.getElementById("imagePreview");
-
-let currentUser = null;
-let editingId = null;
-let galleryItems = [];
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setMessage(el,text,error=false){el.textContent=text;el.style.color=error?"#c22":"#287b29";}
+async function checkAdmin(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error||!data.session){location.href="admin.html";return false;}
+ currentUser=data.session.user;
+ if(currentUser.id!==ADMIN_UID){await supabaseClient.auth.signOut();alert("You do not have admin access.");location.href="admin.html";return false;}
+ return true;
 }
-
-async function checkAdmin() {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error || !data.session) {
-        window.location.href = "admin.html";
-        return false;
-    }
-
-    currentUser = data.session.user;
-
-    if (currentUser.id !== ADMIN_UID) {
-        await supabaseClient.auth.signOut();
-        alert("You do not have admin access.");
-        window.location.href = "admin.html";
-        return false;
-    }
-
-    return true;
+function publicUrl(path){return supabaseClient.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;}
+function makeId(){return Date.now()+"-"+Math.random().toString(36).slice(2,9);}
+function loadImageFromBlob(blob){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image could not be decoded for thumbnail generation."))};img.src=url;});}
+async function createWebPThumbnail(blob,maxWidth=720,quality=.78){
+ const img=await loadImageFromBlob(blob),scale=Math.min(1,maxWidth/img.naturalWidth),width=Math.max(1,Math.round(img.naturalWidth*scale)),height=Math.max(1,Math.round(img.naturalHeight*scale));
+ const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);
+ const result=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+ if(!result)throw new Error("Browser failed to create a WebP thumbnail. The original image is still safe.");
+ return result;
 }
-
-// =====================================
-// PROFILE PHOTO MANAGEMENT
-// =====================================
-
-const PROFILE_PATH = "profile/profile-photo";
-
-const profileInput = document.getElementById("profileInput");
-const profilePreview = document.getElementById("profilePreview");
-const profileEmpty = document.getElementById("profileEmpty");
-const profileMessage = document.getElementById("profileMessage");
-
-// =====================================
-// BACKGROUND MUSIC MANAGEMENT
-// =====================================
-
-const MUSIC_BUCKET = "portfolio-audio";
-const MUSIC_PATH = "background/current-track.mp3";
-
-const musicInput = document.getElementById("musicInput");
-const musicTitleInput = document.getElementById("musicTitle");
-const musicEnabledInput = document.getElementById("musicEnabled");
-const musicVolumeInput = document.getElementById("musicVolume");
-const musicVolumeValue = document.getElementById("musicVolumeValue");
-const musicPreview = document.getElementById("musicPreview");
-const musicMessage = document.getElementById("musicMessage");
-
-let currentMusicPath = null;
-
-function setMusicMessage(text, isError = false) {
-    musicMessage.textContent = text;
-    musicMessage.style.color = isError ? "#c22" : "#287b29";
+async function uploadThumbnail(blob,path){
+ const {error}=await supabaseClient.storage.from(IMAGE_BUCKET).upload(path,blob,{upsert:true,contentType:"image/webp",cacheControl:"31536000"});
+ if(error)throw error;
+ return {url:publicUrl(path),path};
 }
+async function createThumbnailFromFile(file,projectId){
+ const thumb=await createWebPThumbnail(file),path=projectId+"/thumbnails/"+makeId()+".webp";
+ return uploadThumbnail(thumb,path);
+}
+async function createThumbnailFromUrl(url,projectId,existingPath){
+ const response=await fetch(url,{mode:"cors",cache:"no-store"});
+ if(!response.ok)throw new Error("Could not download original image ("+response.status+").");
+ const blob=await response.blob(),thumb=await createWebPThumbnail(blob),path=existingPath||projectId+"/thumbnails/"+makeId()+".webp";
+ return uploadThumbnail(thumb,path);
+}
+async function removeStorageFiles(paths){const valid=[...new Set(paths.filter(Boolean))];if(!valid.length)return;const {error}=await supabaseClient.storage.from(IMAGE_BUCKET).remove(valid);if(error)throw error;}
 
-musicVolumeInput.addEventListener("input", () => {
-    musicVolumeValue.textContent = musicVolumeInput.value + "%";
-    musicPreview.volume = Number(musicVolumeInput.value) / 100;
+async function loadMusicSettings(){
+ const {data,error}=await supabaseClient.from("site_settings").select("*").eq("setting_key","background_music").maybeSingle();
+ if(error){setMessage(musicMessage,"Failed to load music settings: "+error.message,true);return;}
+ if(!data){setMessage(musicMessage,"Music settings are not configured yet.",true);return;}
+ currentMusicPath=data.music_storage_path||null;musicTitleInput.value=data.music_title||"Portfolio Soundtrack";musicEnabledInput.checked=Boolean(data.music_enabled);musicVolumeInput.value=Math.round(Number(data.music_volume??.18)*100);musicVolumeValue.textContent=musicVolumeInput.value+"%";
+ if(currentMusicPath){const url=supabaseClient.storage.from(MUSIC_BUCKET).getPublicUrl(currentMusicPath).data.publicUrl;musicPreview.src=url+"?v="+encodeURIComponent(data.updated_at||"");musicPreview.hidden=false;musicPreview.volume=Number(musicVolumeInput.value)/100;setMessage(musicMessage,"Current soundtrack is loaded.");}
+ else{musicPreview.removeAttribute("src");musicPreview.load();musicPreview.hidden=true;setMessage(musicMessage,"No soundtrack uploaded yet.");}
+}
+musicVolumeInput.addEventListener("input",()=>{musicVolumeValue.textContent=musicVolumeInput.value+"%";musicPreview.volume=Number(musicVolumeInput.value)/100;});
+document.getElementById("saveMusicButton").addEventListener("click",async()=>{
+ const button=document.getElementById("saveMusicButton"),file=musicInput.files[0],title=musicTitleInput.value.trim()||"Portfolio Soundtrack";
+ if(file&&file.type!=="audio/mpeg"&&!file.name.toLowerCase().endsWith(".mp3"))return setMessage(musicMessage,"Please upload an MP3 file.",true);
+ if(file&&file.size>15*1024*1024)return setMessage(musicMessage,"The MP3 file must be 15 MB or smaller.",true);
+ if(!file&&!currentMusicPath&&musicEnabledInput.checked)return setMessage(musicMessage,"Upload a soundtrack before enabling music.",true);
+ button.disabled=true;button.textContent="SAVING...";setMessage(musicMessage,"Saving soundtrack settings...");
+ try{
+  let path=currentMusicPath;
+  if(file){const {error}=await supabaseClient.storage.from(MUSIC_BUCKET).upload(MUSIC_PATH,file,{upsert:true,contentType:"audio/mpeg",cacheControl:"0"});if(error)throw error;path=MUSIC_PATH;}
+  const {error}=await supabaseClient.from("site_settings").upsert({setting_key:"background_music",music_enabled:musicEnabledInput.checked&&Boolean(path),music_title:title,music_storage_path:path,music_volume:Number(musicVolumeInput.value)/100,updated_at:new Date().toISOString()},{onConflict:"setting_key"});
+  if(error)throw error;currentMusicPath=path;musicInput.value="";await loadMusicSettings();setMessage(musicMessage,"Background music settings saved successfully.");
+ }catch(e){console.error(e);setMessage(musicMessage,"Save failed: "+e.message,true);}finally{button.disabled=false;button.textContent="SAVE MUSIC SETTINGS";}
+});
+document.getElementById("deleteMusicButton").addEventListener("click",async()=>{
+ if(!currentMusicPath)return setMessage(musicMessage,"There is no soundtrack to delete.",true);
+ if(!confirm("Delete the current soundtrack? This cannot be undone."))return;
+ const button=document.getElementById("deleteMusicButton");button.disabled=true;setMessage(musicMessage,"Deleting soundtrack...");
+ try{
+  const {error}=await supabaseClient.storage.from(MUSIC_BUCKET).remove([currentMusicPath]);if(error)throw error;
+  const {error:updateError}=await supabaseClient.from("site_settings").update({music_enabled:false,music_storage_path:null,updated_at:new Date().toISOString()}).eq("setting_key","background_music");if(updateError)throw updateError;
+  currentMusicPath=null;musicInput.value="";await loadMusicSettings();setMessage(musicMessage,"Soundtrack deleted successfully.");
+ }catch(e){setMessage(musicMessage,"Delete failed: "+e.message,true);}finally{button.disabled=false;}
+});
+async function loadProfilePhoto(){
+ const {data,error}=await supabaseClient.storage.from(IMAGE_BUCKET).list("profile");
+ if(error){setMessage(profileMessage,"Failed to load profile photo: "+error.message,true);return;}
+ const file=(data||[]).find(x=>x.name==="profile-photo");
+ if(!file){profilePreview.style.display="none";profilePreview.removeAttribute("src");profileEmpty.style.display="block";return;}
+ profilePreview.src=publicUrl(PROFILE_PATH)+"?v="+encodeURIComponent(file.updated_at||file.created_at||"");profilePreview.style.display="block";profileEmpty.style.display="none";
+}
+document.getElementById("uploadProfileButton").addEventListener("click",async()=>{
+ const file=profileInput.files[0];if(!file)return setMessage(profileMessage,"Please select a photo first.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))return setMessage(profileMessage,"Only JPG, PNG, and WEBP images are allowed.",true);
+ const button=document.getElementById("uploadProfileButton");button.disabled=true;button.textContent="UPLOADING...";setMessage(profileMessage,"Uploading profile photo...");
+ try{const {error}=await supabaseClient.storage.from(IMAGE_BUCKET).upload(PROFILE_PATH,file,{upsert:true,contentType:file.type,cacheControl:"0"});if(error)throw error;await loadProfilePhoto();profileInput.value="";setMessage(profileMessage,"Profile photo updated successfully.");}
+ catch(e){console.error(e);setMessage(profileMessage,"Upload failed: "+e.message,true);}finally{button.disabled=false;button.textContent="UPLOAD PHOTO";}
+});
+document.getElementById("removeProfileButton").addEventListener("click",async()=>{
+ if(!confirm("Are you sure you want to remove your profile photo?"))return;
+ const button=document.getElementById("removeProfileButton");button.disabled=true;setMessage(profileMessage,"Removing photo...");
+ try{const {error}=await supabaseClient.storage.from(IMAGE_BUCKET).remove([PROFILE_PATH]);if(error)throw error;await loadProfilePhoto();profileInput.value="";setMessage(profileMessage,"Profile photo removed successfully.");}
+ catch(e){setMessage(profileMessage,"Remove failed: "+e.message,true);}finally{button.disabled=false;}
 });
 
-async function loadMusicSettings() {
-    const { data, error } = await supabaseClient
-        .from("site_settings")
-        .select("*")
-        .eq("setting_key", "background_music")
-        .maybeSingle();
-
-    if (error) {
-        setMusicMessage("Failed to load music settings: " + error.message, true);
-        return;
-    }
-
-    if (!data) {
-        setMusicMessage("Music settings are not configured yet.", true);
-        return;
-    }
-
-    currentMusicPath = data.music_storage_path || null;
-    musicTitleInput.value = data.music_title || "Portfolio Soundtrack";
-    musicEnabledInput.checked = Boolean(data.music_enabled);
-    musicVolumeInput.value = Math.round(Number(data.music_volume ?? 0.18) * 100);
-    musicVolumeValue.textContent = musicVolumeInput.value + "%";
-
-    if (currentMusicPath) {
-        const { data: publicData } = supabaseClient.storage
-            .from(MUSIC_BUCKET)
-            .getPublicUrl(currentMusicPath);
-
-        musicPreview.src = publicData.publicUrl + "?t=" + Date.now();
-        musicPreview.hidden = false;
-        musicPreview.volume = Number(musicVolumeInput.value) / 100;
-        setMusicMessage("Current soundtrack is loaded.");
-    } else {
-        musicPreview.removeAttribute("src");
-        musicPreview.load();
-        musicPreview.hidden = true;
-        setMusicMessage("No soundtrack uploaded yet.");
-    }
+async function loadProjects(){
+ projectList.innerHTML='<div class="empty">Loading projects...</div>';
+ const {data,error}=await supabaseClient.from("projects").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+ if(error){projectList.innerHTML='<div class="empty">Failed to load: '+escapeHTML(error.message)+'</div>';return;}
+ if(!data?.length){projectList.innerHTML='<div class="empty">No projects yet. Add your first project.</div>';return;}
+ projectList.innerHTML=data.map(p=>{const cover=p.cover_thumbnail_url||p.cover_image_url;return `<article class="project-card">${cover?`<img src="${escapeHTML(cover)}" alt="${escapeHTML(p.title)}" loading="lazy" decoding="async" onerror="this.style.display='none'">`:""}<div class="project-content"><span class="status ${p.status==="draft"?"draft":""}">${escapeHTML((p.status||"draft").toUpperCase())}</span><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.category||"Uncategorized")}<br>${escapeHTML(p.short_description||"")}</p><div class="card-actions"><button class="edit-button" data-action="edit" data-id="${escapeHTML(p.id)}">EDIT</button><button class="delete-button" data-action="delete" data-id="${escapeHTML(p.id)}">DELETE</button></div></div></article>`;}).join("");
 }
-
-document.getElementById("saveMusicButton").addEventListener("click", async () => {
-    const button = document.getElementById("saveMusicButton");
-    const file = musicInput.files[0];
-    const title = musicTitleInput.value.trim() || "Portfolio Soundtrack";
-
-    if (file && file.type !== "audio/mpeg" && !file.name.toLowerCase().endsWith(".mp3")) {
-        setMusicMessage("Please upload an MP3 file.", true);
-        return;
-    }
-
-    if (file && file.size > 15 * 1024 * 1024) {
-        setMusicMessage("The MP3 file must be 15 MB or smaller.", true);
-        return;
-    }
-
-    if (!file && !currentMusicPath && musicEnabledInput.checked) {
-        setMusicMessage("Upload a soundtrack before enabling music.", true);
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "SAVING...";
-    setMusicMessage("Saving soundtrack settings...");
-
-    try {
-        let storagePath = currentMusicPath;
-
-        if (file) {
-            const { error: uploadError } = await supabaseClient.storage
-                .from(MUSIC_BUCKET)
-                .upload(MUSIC_PATH, file, {
-                    upsert: true,
-                    contentType: "audio/mpeg",
-                    cacheControl: "0"
-                });
-
-            if (uploadError) throw uploadError;
-            storagePath = MUSIC_PATH;
-        }
-
-        const settings = {
-            setting_key: "background_music",
-            music_enabled: musicEnabledInput.checked && Boolean(storagePath),
-            music_title: title,
-            music_storage_path: storagePath,
-            music_volume: Number(musicVolumeInput.value) / 100,
-            updated_at: new Date().toISOString()
-        };
-
-        const { error: saveError } = await supabaseClient
-            .from("site_settings")
-            .upsert(settings, { onConflict: "setting_key" });
-
-        if (saveError) throw saveError;
-
-        currentMusicPath = storagePath;
-        musicInput.value = "";
-        await loadMusicSettings();
-        setMusicMessage("Background music settings saved successfully.");
-
-    } catch (error) {
-        console.error("Music save failed:", error);
-        setMusicMessage("Save failed: " + error.message, true);
-    } finally {
-        button.disabled = false;
-        button.textContent = "SAVE MUSIC SETTINGS";
-    }
+function openForm(){formPanel.classList.remove("hidden");formPanel.scrollIntoView({behavior:"smooth"});}
+function clearGallery(){galleryItems.forEach(i=>{if(i.previewUrl&&i.file)URL.revokeObjectURL(i.previewUrl);});galleryItems=[];imageInput.value="";renderGallery();}
+function resetForm(){projectForm.reset();editingId=null;clearGallery();document.getElementById("formTitle").textContent="Add New Project";document.getElementById("saveButton").textContent="SAVE PROJECT";message.textContent="";formPanel.classList.add("hidden");}
+function renderGallery(){
+ const items=galleryItems.filter(i=>!i.removed);if(!items.length){imagePreview.innerHTML='<p style="font-size:12px;color:#888">No images selected yet.</p>';return;}
+ imagePreview.innerHTML=items.map(item=>{const index=galleryItems.indexOf(item);return `<div class="gallery-item ${item.is_cover?"cover":""}"><img src="${escapeHTML(item.previewUrl||item.thumbnail_url||item.image_url)}" alt="Gallery image"><div class="gallery-details">${item.is_cover?'<span class="cover-label">MAIN COVER</span>':""}<p class="gallery-name">${escapeHTML(item.file?item.file.name:"Saved image")}</p><div class="gallery-actions">${!item.is_cover?`<button class="make-cover" data-gallery-action="cover" data-index="${index}">SET COVER</button>`:""}<button data-gallery-action="up" data-index="${index}">↑</button><button data-gallery-action="down" data-index="${index}">↓</button><button class="remove-image" data-gallery-action="remove" data-index="${index}">REMOVE</button></div></div></div>`;}).join("");
+}
+imageInput.addEventListener("change",()=>{
+ for(const file of Array.from(imageInput.files||[])){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Only JPG, PNG, and WEBP images are allowed.");continue;}
+  galleryItems.push({id:null,image_url:"",storage_path:"",thumbnail_url:"",thumbnail_storage_path:"",file,previewUrl:URL.createObjectURL(file),is_cover:galleryItems.filter(i=>!i.removed).length===0,removed:false});
+ }
+ imageInput.value="";renderGallery();
 });
-
-document.getElementById("deleteMusicButton").addEventListener("click", async () => {
-    if (!currentMusicPath) {
-        setMusicMessage("There is no soundtrack to delete.", true);
-        return;
-    }
-
-    if (!confirm("Delete the current soundtrack? This cannot be undone.")) return;
-
-    const button = document.getElementById("deleteMusicButton");
-    button.disabled = true;
-    setMusicMessage("Deleting soundtrack...");
-
-    try {
-        const { error: removeError } = await supabaseClient.storage
-            .from(MUSIC_BUCKET)
-            .remove([currentMusicPath]);
-
-        if (removeError) throw removeError;
-
-        const { error: updateError } = await supabaseClient
-            .from("site_settings")
-            .update({
-                music_enabled: false,
-                music_storage_path: null,
-                updated_at: new Date().toISOString()
-            })
-            .eq("setting_key", "background_music");
-
-        if (updateError) throw updateError;
-
-        currentMusicPath = null;
-        musicInput.value = "";
-        await loadMusicSettings();
-        setMusicMessage("Soundtrack deleted successfully.");
-
-    } catch (error) {
-        console.error("Music delete failed:", error);
-        setMusicMessage("Delete failed: " + error.message, true);
-    } finally {
-        button.disabled = false;
-    }
+imagePreview.addEventListener("click",e=>{
+ const button=e.target.closest("button[data-gallery-action]");if(!button)return;
+ const index=Number(button.dataset.index),action=button.dataset.galleryAction,item=galleryItems[index];if(!item)return;
+ if(action==="cover"){galleryItems.forEach(i=>i.is_cover=false);item.is_cover=true;}
+ if(action==="remove"){item.removed=true;item.is_cover=false;if(item.file&&item.previewUrl)URL.revokeObjectURL(item.previewUrl);if(!galleryItems.some(i=>!i.removed&&i.is_cover)){const first=galleryItems.find(i=>!i.removed);if(first)first.is_cover=true;}}
+ if(action==="up"&&index>0){[galleryItems[index-1],galleryItems[index]]=[galleryItems[index],galleryItems[index-1]];}
+ if(action==="down"&&index<galleryItems.length-1){[galleryItems[index+1],galleryItems[index]]=[galleryItems[index],galleryItems[index+1]];}
+ renderGallery();
 });
-
-async function loadProfilePhoto() {
-    const { data, error } = await supabaseClient.storage
-        .from("project-images")
-        .list("profile");
-
-    if (error) {
-        profileMessage.textContent =
-            "Failed to load profile photo: " + error.message;
-        return;
-    }
-
-    const exists = (data || []).some(
-        file => file.name === "profile-photo"
-    );
-
-    if (!exists) {
-        profilePreview.style.display = "none";
-        profilePreview.removeAttribute("src");
-        profileEmpty.style.display = "block";
-        return;
-    }
-
-    const { data: publicData } = supabaseClient.storage
-        .from("project-images")
-        .getPublicUrl(PROFILE_PATH);
-
-    profilePreview.src = publicData.publicUrl + "?t=" + Date.now();
-    profilePreview.style.display = "block";
-    profileEmpty.style.display = "none";
+document.getElementById("addButton").addEventListener("click",()=>{resetForm();openForm();});
+document.getElementById("cancelButton").addEventListener("click",resetForm);
+function makeSlug(v){return v.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+async function getUniqueSlug(title){
+ const base=makeSlug(title)||"project";let slug=base;
+ const {data,error}=await supabaseClient.from("projects").select("id").eq("slug",slug).maybeSingle();if(error)throw error;
+ if(data&&data.id!==editingId)slug=base+"-"+Date.now().toString().slice(-6);return slug;
 }
-
-document.getElementById("uploadProfileButton")
-    .addEventListener("click", async () => {
-
-        const file = profileInput.files[0];
-
-        if (!file) {
-            profileMessage.textContent =
-                "Please select a photo first.";
-            return;
-        }
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            profileMessage.textContent =
-                "Only JPG, PNG, and WEBP images are allowed.";
-            return;
-        }
-
-        const button = document.getElementById("uploadProfileButton");
-
-        button.disabled = true;
-        button.textContent = "UPLOADING...";
-        profileMessage.textContent = "Uploading profile photo...";
-
-        try {
-            const { error } = await supabaseClient.storage
-                .from("project-images")
-                .upload(PROFILE_PATH, file, {
-                    upsert: true,
-                    contentType: file.type,
-                    cacheControl: "0"
-                });
-
-            if (error) throw error;
-
-            await loadProfilePhoto();
-
-            profileInput.value = "";
-            profileMessage.textContent =
-                "Profile photo updated successfully.";
-
-        } catch (error) {
-            console.error(error);
-            profileMessage.textContent =
-                "Upload failed: " + error.message;
-        } finally {
-            button.disabled = false;
-            button.textContent = "UPLOAD PHOTO";
-        }
-    });
-
-document.getElementById("removeProfileButton")
-    .addEventListener("click", async () => {
-
-        const confirmed = confirm(
-            "Are you sure you want to remove your profile photo?"
-        );
-
-        if (!confirmed) return;
-
-        const button = document.getElementById("removeProfileButton");
-
-        button.disabled = true;
-        profileMessage.textContent = "Removing photo...";
-
-        try {
-            const { error } = await supabaseClient.storage
-                .from("project-images")
-                .remove([PROFILE_PATH]);
-
-            if (error) throw error;
-
-            await loadProfilePhoto();
-            profileInput.value = "";
-
-            profileMessage.textContent =
-                "Profile photo removed successfully.";
-
-        } catch (error) {
-            console.error(error);
-            profileMessage.textContent =
-                "Remove failed: " + error.message;
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-// =====================================
-// LOAD PROJECTS
-// =====================================
-
-async function loadProjects() {
-    projectList.innerHTML =
-        '<div class="empty">Loading projects...</div>';
-
-    const { data, error } = await supabaseClient
-        .from("projects")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        projectList.innerHTML =
-            '<div class="empty">Failed to load: ' +
-            escapeHTML(error.message) + '</div>';
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        projectList.innerHTML =
-            '<div class="empty">No projects yet. Add your first project.</div>';
-        return;
-    }
-
-    projectList.innerHTML = data.map(project => `
-        <article class="project-card">
-            ${project.cover_image_url ? `
-                <img
-                    src="${escapeHTML(project.cover_image_url)}"
-                    alt="${escapeHTML(project.title)}"
-                    onerror="this.style.display='none'"
-                >
-            ` : ""}
-
-            <div class="project-content">
-                <span class="status ${project.status === "draft" ? "draft" : ""}">
-                    ${escapeHTML((project.status || "draft").toUpperCase())}
-                </span>
-
-                <h3>${escapeHTML(project.title)}</h3>
-
-                <p>
-                    ${escapeHTML(project.category || "Uncategorized")}
-                    <br>
-                    ${escapeHTML(project.short_description || "")}
-                </p>
-
-                <div class="card-actions">
-                    <button class="edit-button"
-                        data-action="edit"
-                        data-id="${escapeHTML(project.id)}">
-                        EDIT
-                    </button>
-
-                    <button class="delete-button"
-                        data-action="delete"
-                        data-id="${escapeHTML(project.id)}">
-                        DELETE
-                    </button>
-                </div>
-            </div>
-        </article>
-    `).join("");
+async function uploadOriginal(file,projectId){
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase();if(!["jpg","jpeg","png","webp"].includes(ext))throw new Error("Use JPG, PNG, or WEBP images only.");
+ const path=projectId+"/"+makeId()+"."+ext;
+ const {error}=await supabaseClient.storage.from(IMAGE_BUCKET).upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;
+ return {image_url:publicUrl(path),storage_path:path};
 }
-
-function openForm() {
-    formPanel.classList.remove("hidden");
-    formPanel.scrollIntoView({ behavior: "smooth" });
+async function uploadImageWithThumbnail(file,projectId){
+ const original=await uploadOriginal(file,projectId);
+ try{const thumb=await createThumbnailFromFile(file,projectId);return {...original,thumbnail_url:thumb.url,thumbnail_storage_path:thumb.path};}
+ catch(e){console.warn("Thumbnail creation failed; original image will be used.",e);return {...original,thumbnail_url:null,thumbnail_storage_path:null};}
 }
-
-function clearGallery() {
-    galleryItems.forEach(item => {
-        if (item.previewUrl && item.file) {
-            URL.revokeObjectURL(item.previewUrl);
-        }
-    });
-
-    galleryItems = [];
-    imageInput.value = "";
-    renderGallery();
+async function saveGallery(projectId){
+ const removed=galleryItems.filter(i=>i.removed&&i.id);
+ for(const item of removed){
+  const {error}=await supabaseClient.from("project_images").delete().eq("id",item.id);if(error)throw error;
+  await removeStorageFiles([item.storage_path,item.thumbnail_storage_path]);
+ }
+ const active=galleryItems.filter(i=>!i.removed);
+ for(const item of active){
+  if(!item.id){
+   let uploaded={image_url:item.image_url,storage_path:item.storage_path,thumbnail_url:item.thumbnail_url,thumbnail_storage_path:item.thumbnail_storage_path};
+   if(item.file)uploaded=await uploadImageWithThumbnail(item.file,projectId);
+   const {data,error}=await supabaseClient.from("project_images").insert({project_id:projectId,image_url:uploaded.image_url,storage_path:uploaded.storage_path||"",thumbnail_url:uploaded.thumbnail_url,thumbnail_storage_path:uploaded.thumbnail_storage_path,alt_text:document.getElementById("title").value.trim(),sort_order:active.indexOf(item),is_cover:false}).select().single();
+   if(error)throw error;
+   Object.assign(item,{id:data.id,image_url:data.image_url,storage_path:data.storage_path,thumbnail_url:data.thumbnail_url,thumbnail_storage_path:data.thumbnail_storage_path,file:null});
+  }
+ }
+ const {error:resetError}=await supabaseClient.from("project_images").update({is_cover:false}).eq("project_id",projectId);if(resetError)throw resetError;
+ const cover=active.find(i=>i.is_cover);
+ if(cover?.id){const {error}=await supabaseClient.from("project_images").update({is_cover:true}).eq("id",cover.id);if(error)throw error;}
+ for(let i=0;i<active.length;i++){const {error}=await supabaseClient.from("project_images").update({sort_order:i}).eq("id",active[i].id);if(error)throw error;}
+ if(!cover)return {url:null,thumbnail:null};
+ if(!cover.thumbnail_url&&cover.image_url){
+  try{const thumb=await createThumbnailFromUrl(cover.image_url,projectId);cover.thumbnail_url=thumb.url;cover.thumbnail_storage_path=thumb.path;
+   const {error}=await supabaseClient.from("project_images").update({thumbnail_url:thumb.url,thumbnail_storage_path:thumb.path}).eq("id",cover.id);if(error)throw error;
+  }catch(e){console.warn("Cover thumbnail generation skipped; original will be used.",e);}
+ }
+ return {url:cover.image_url,thumbnail:cover.thumbnail_url||null};
 }
-
-function resetForm() {
-    projectForm.reset();
-    editingId = null;
-    clearGallery();
-
-    document.getElementById("formTitle").textContent =
-        "Add New Project";
-
-    document.getElementById("saveButton").textContent =
-        "SAVE PROJECT";
-
-    message.textContent = "";
-    formPanel.classList.add("hidden");
-}
-
-function renderGallery() {
-    const visibleItems = galleryItems.filter(item => !item.removed);
-
-    if (visibleItems.length === 0) {
-        imagePreview.innerHTML =
-            '<p style="font-size:12px;color:#888;">No images selected yet.</p>';
-        return;
-    }
-
-    imagePreview.innerHTML = visibleItems.map(item => {
-        const index = galleryItems.indexOf(item);
-
-        return `
-            <div class="gallery-item ${item.is_cover ? "cover" : ""}">
-                <img src="${escapeHTML(item.previewUrl || item.image_url)}"
-                     alt="Gallery image">
-
-                <div class="gallery-details">
-                    ${item.is_cover
-                        ? '<span class="cover-label">MAIN COVER</span>'
-                        : ''
-                    }
-
-                    <p class="gallery-name">
-                        ${escapeHTML(item.file ? item.file.name : "Saved image")}
-                    </p>
-
-                    <div class="gallery-actions">
-                        ${!item.is_cover ? `
-                            <button class="make-cover"
-                                data-gallery-action="cover"
-                                data-index="${index}">
-                                SET COVER
-                            </button>
-                        ` : ""}
-
-                        <button
-                            data-gallery-action="up"
-                            data-index="${index}">
-                            ↑
-                        </button>
-
-                        <button
-                            data-gallery-action="down"
-                            data-index="${index}">
-                            ↓
-                        </button>
-
-                        <button class="remove-image"
-                            data-gallery-action="remove"
-                            data-index="${index}">
-                            REMOVE
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join("");
-}
-
-imageInput.addEventListener("change", () => {
-    const files = Array.from(imageInput.files || []);
-
-    for (const file of files) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            alert("Only JPG, PNG, and WEBP images are allowed.");
-            continue;
-        }
-
-        galleryItems.push({
-            id: null,
-            image_url: "",
-            storage_path: "",
-            file: file,
-            previewUrl: URL.createObjectURL(file),
-            is_cover: galleryItems.filter(item => !item.removed).length === 0,
-            removed: false
-        });
-    }
-
-    imageInput.value = "";
-    renderGallery();
+projectForm.addEventListener("submit",async e=>{
+ e.preventDefault();const button=document.getElementById("saveButton");button.disabled=true;button.textContent="SAVING...";message.textContent="Saving project and gallery...";
+ try{
+  const title=document.getElementById("title").value.trim();if(!title)throw new Error("Project title is required.");
+  const projectData={title,slug:await getUniqueSlug(title),category:document.getElementById("category").value.trim(),short_description:document.getElementById("shortDescription").value.trim(),description:document.getElementById("description").value.trim(),behance_url:document.getElementById("behanceUrl").value.trim()||null,status:document.getElementById("status").value,sort_order:Number(document.getElementById("sortOrder").value)||0,updated_at:new Date().toISOString()};
+  let id=editingId;
+  if(editingId){const {error}=await supabaseClient.from("projects").update(projectData).eq("id",editingId);if(error)throw error;}
+  else{const {data,error}=await supabaseClient.from("projects").insert(projectData).select().single();if(error)throw error;id=data.id;}
+  const cover=await saveGallery(id);
+  const {error}=await supabaseClient.from("projects").update({cover_image_url:cover.url,cover_thumbnail_url:cover.thumbnail,updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;
+  alert(editingId?"Project updated successfully.":"Project added successfully.");resetForm();await loadProjects();
+ }catch(err){console.error(err);message.textContent="Error: "+err.message;}
+ finally{button.disabled=false;button.textContent=editingId?"UPDATE PROJECT":"SAVE PROJECT";}
 });
-
-imagePreview.addEventListener("click", event => {
-    const button = event.target.closest("button[data-gallery-action]");
-    if (!button) return;
-
-    const index = Number(button.dataset.index);
-    const action = button.dataset.galleryAction;
-    const item = galleryItems[index];
-
-    if (!item) return;
-
-    if (action === "cover") {
-        galleryItems.forEach(image => {
-            image.is_cover = false;
-        });
-
-        item.is_cover = true;
-    }
-
-    if (action === "remove") {
-        item.removed = true;
-        item.is_cover = false;
-
-        if (item.file && item.previewUrl) {
-            URL.revokeObjectURL(item.previewUrl);
-        }
-
-        if (!galleryItems.some(image => !image.removed && image.is_cover)) {
-            const first = galleryItems.find(image => !image.removed);
-            if (first) first.is_cover = true;
-        }
-    }
-
-    if (action === "up" && index > 0) {
-        const previous = galleryItems[index - 1];
-        galleryItems[index - 1] = item;
-        galleryItems[index] = previous;
-    }
-
-    if (action === "down" && index < galleryItems.length - 1) {
-        const next = galleryItems[index + 1];
-        galleryItems[index + 1] = item;
-        galleryItems[index] = next;
-    }
-
-    renderGallery();
+async function loadGallery(projectId,legacyCoverUrl){
+ const {data,error}=await supabaseClient.from("project_images").select("*").eq("project_id",projectId).order("sort_order",{ascending:true});if(error)throw error;
+ galleryItems=(data||[]).map(i=>({id:i.id,image_url:i.image_url,storage_path:i.storage_path,thumbnail_url:i.thumbnail_url||null,thumbnail_storage_path:i.thumbnail_storage_path||null,file:null,previewUrl:i.thumbnail_url||i.image_url,is_cover:i.is_cover,removed:false}));
+ if(!galleryItems.length&&legacyCoverUrl)galleryItems.push({id:null,image_url:legacyCoverUrl,storage_path:"",thumbnail_url:null,thumbnail_storage_path:null,file:null,previewUrl:legacyCoverUrl,is_cover:true,removed:false});
+ renderGallery();
+}
+async function generateOldThumbnails(){
+ const button=document.getElementById("generateThumbnailsButton"),status=document.getElementById("thumbnailMessage");
+ button.disabled=true;button.textContent="PROCESSING...";setMessage(status,"Checking existing projects...");
+ let completed=0,skipped=0,failed=0;
+ try{
+  const {data:projects,error}=await supabaseClient.from("projects").select("id,title,cover_image_url,cover_thumbnail_url");if(error)throw error;
+  for(let pIndex=0;pIndex<(projects||[]).length;pIndex++){
+   const project=projects[pIndex];setMessage(status,`Processing ${pIndex+1}/${projects.length}: ${project.title} — ${completed} created, ${skipped} skipped, ${failed} failed.`);
+   const {data:images,error:imageError}=await supabaseClient.from("project_images").select("id,image_url,storage_path,thumbnail_url,thumbnail_storage_path,is_cover").eq("project_id",project.id);
+   if(imageError){failed++;console.error(imageError);continue;}
+   let coverThumb=project.cover_thumbnail_url||null;
+   for(const img of images||[]){
+    if(img.thumbnail_url){if(img.is_cover)coverThumb=img.thumbnail_url;skipped++;continue;}
+    try{
+     const thumb=await createThumbnailFromUrl(img.image_url,project.id,img.thumbnail_storage_path||null);
+     const {error:updateError}=await supabaseClient.from("project_images").update({thumbnail_url:thumb.url,thumbnail_storage_path:thumb.path}).eq("id",img.id);
+     if(updateError)throw updateError;
+     if(img.is_cover)coverThumb=thumb.url;completed++;
+    }catch(err){failed++;console.warn("Could not make thumbnail for",img.image_url,err);}
+   }
+   if(!coverThumb&&project.cover_image_url){
+    try{const thumb=await createThumbnailFromUrl(project.cover_image_url,project.id,project.id+"/thumbnails/legacy-cover.webp");coverThumb=thumb.url;completed++;}
+    catch(err){failed++;console.warn("Legacy cover could not be processed",project.title,err);}
+   }
+   if(coverThumb){const {error:updateProjectError}=await supabaseClient.from("projects").update({cover_thumbnail_url:coverThumb}).eq("id",project.id);if(updateProjectError){failed++;console.error(updateProjectError);}}
+  }
+  setMessage(status,`Finished. ${completed} thumbnail(s) created, ${skipped} already existed, ${failed} failed. Failed images remain available in their original form.`);
+  await loadProjects();
+ }catch(err){console.error(err);setMessage(status,"Thumbnail process stopped: "+err.message,true);}
+ finally{button.disabled=false;button.textContent="GENERATE OLD THUMBNAILS";}
+}
+document.getElementById("generateThumbnailsButton").addEventListener("click",()=>{
+ if(confirm("Generate thumbnails for existing projects now? Original images will not be changed."))generateOldThumbnails();
 });
-
-document.getElementById("addButton").addEventListener("click", () => {
-    resetForm();
-    openForm();
+projectList.addEventListener("click",async e=>{
+ const button=e.target.closest("button[data-action]");if(!button)return;const id=button.dataset.id,action=button.dataset.action;
+ if(action==="edit"){
+  const {data,error}=await supabaseClient.from("projects").select("*").eq("id",id).single();if(error){alert(error.message);return;}
+  try{editingId=data.id;document.getElementById("title").value=data.title||"";document.getElementById("category").value=data.category||"";document.getElementById("shortDescription").value=data.short_description||"";document.getElementById("description").value=data.description||"";document.getElementById("behanceUrl").value=data.behance_url||"";document.getElementById("status").value=data.status||"draft";document.getElementById("sortOrder").value=data.sort_order??0;await loadGallery(data.id,data.cover_image_url);document.getElementById("formTitle").textContent="Edit Project";document.getElementById("saveButton").textContent="UPDATE PROJECT";message.textContent="";openForm();}
+  catch(err){alert("Failed to load gallery: "+err.message);}
+ }
+ if(action==="delete"){
+  if(!confirm("Are you sure you want to delete this project and all its images?"))return;
+  try{
+   const {data:images,error:imageError}=await supabaseClient.from("project_images").select("storage_path,thumbnail_storage_path").eq("project_id",id);if(imageError)throw imageError;
+   const paths=(images||[]).flatMap(i=>[i.storage_path,i.thumbnail_storage_path]);paths.push(id+"/thumbnails/legacy-cover.webp");await removeStorageFiles(paths);
+   const {error}=await supabaseClient.from("projects").delete().eq("id",id);if(error)throw error;alert("Project and its images deleted.");await loadProjects();
+  }catch(err){alert("Delete failed: "+err.message);}
+ }
 });
-
-document.getElementById("cancelButton").addEventListener("click", resetForm);
-
-function makeSlug(value) {
-    return value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-}
-
-async function getUniqueSlug(title) {
-    const base = makeSlug(title) || "project";
-    let slug = base;
-
-    const { data, error } = await supabaseClient
-        .from("projects")
-        .select("id")
-        .eq("slug", slug)
-        .maybeSingle();
-
-    if (error) throw error;
-
-    if (data && data.id !== editingId) {
-        slug = base + "-" + Date.now().toString().slice(-6);
-    }
-
-    return slug;
-}
-
-async function uploadImage(file, projectId) {
-    const extension = file.name.split(".").pop().toLowerCase();
-    const allowed = ["jpg", "jpeg", "png", "webp"];
-
-    if (!allowed.includes(extension)) {
-        throw new Error("Use JPG, PNG, or WEBP images only.");
-    }
-
-    const filePath =
-        projectId + "/" +
-        Date.now() + "-" +
-        Math.random().toString(36).slice(2) +
-        "." + extension;
-
-    const { error } = await supabaseClient.storage
-        .from("project-images")
-        .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false
-        });
-
-    if (error) throw error;
-
-    const { data } = supabaseClient.storage
-        .from("project-images")
-        .getPublicUrl(filePath);
-
-    return {
-        image_url: data.publicUrl,
-        storage_path: filePath
-    };
-}
-
-async function removeStorageFiles(paths) {
-    const validPaths = paths.filter(Boolean);
-
-    if (validPaths.length === 0) return;
-
-    const { error } = await supabaseClient.storage
-        .from("project-images")
-        .remove(validPaths);
-
-    if (error) throw error;
-}
-
-async function saveGallery(projectId) {
-    const removedItems = galleryItems.filter(item =>
-        item.removed && item.id
-    );
-
-    for (const item of removedItems) {
-        const { error } = await supabaseClient
-            .from("project_images")
-            .delete()
-            .eq("id", item.id);
-
-        if (error) throw error;
-
-        if (item.storage_path) {
-            await removeStorageFiles([item.storage_path]);
-        }
-    }
-
-    const activeItems = galleryItems.filter(item => !item.removed);
-
-    for (const item of activeItems) {
-        if (!item.id) {
-            let imageUrl = item.image_url;
-            let storagePath = item.storage_path;
-
-            if (item.file) {
-                const uploaded = await uploadImage(item.file, projectId);
-                imageUrl = uploaded.image_url;
-                storagePath = uploaded.storage_path;
-            }
-
-            const { data, error } = await supabaseClient
-                .from("project_images")
-                .insert({
-                    project_id: projectId,
-                    image_url: imageUrl,
-                    storage_path: storagePath || "",
-                    alt_text: document.getElementById("title").value.trim(),
-                    sort_order: activeItems.indexOf(item),
-                    is_cover: false
-                })
-                .select()
-                .single();
-
-            if (error) throw error;
-
-            item.id = data.id;
-            item.image_url = data.image_url;
-            item.storage_path = data.storage_path;
-            item.file = null;
-        }
-    }
-
-    const { error: resetError } = await supabaseClient
-        .from("project_images")
-        .update({ is_cover: false })
-        .eq("project_id", projectId);
-
-    if (resetError) throw resetError;
-
-    const cover = activeItems.find(item => item.is_cover);
-
-    if (cover && cover.id) {
-        const { error } = await supabaseClient
-            .from("project_images")
-            .update({ is_cover: true })
-            .eq("id", cover.id);
-
-        if (error) throw error;
-    }
-
-    for (let i = 0; i < activeItems.length; i++) {
-        const { error } = await supabaseClient
-            .from("project_images")
-            .update({ sort_order: i })
-            .eq("id", activeItems[i].id);
-
-        if (error) throw error;
-    }
-
-    return cover ? cover.image_url : null;
-}
-
-projectForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const saveButton = document.getElementById("saveButton");
-    saveButton.disabled = true;
-    saveButton.textContent = "SAVING...";
-    message.textContent = "Saving project and gallery...";
-
-    try {
-        const title = document.getElementById("title").value.trim();
-
-        if (!title) {
-            throw new Error("Project title is required.");
-        }
-
-        const slug = await getUniqueSlug(title);
-
-        const projectData = {
-            title: title,
-            slug: slug,
-            category: document.getElementById("category").value.trim(),
-            short_description: document.getElementById("shortDescription").value.trim(),
-            description: document.getElementById("description").value.trim(),
-            behance_url: document.getElementById("behanceUrl").value.trim() || null,
-            status: document.getElementById("status").value,
-            sort_order: Number(document.getElementById("sortOrder").value) || 0,
-            updated_at: new Date().toISOString()
-        };
-
-        let projectId = editingId;
-
-        if (editingId) {
-            const { error } = await supabaseClient
-                .from("projects")
-                .update(projectData)
-                .eq("id", editingId);
-
-            if (error) throw error;
-        } else {
-            const { data, error } = await supabaseClient
-                .from("projects")
-                .insert(projectData)
-                .select()
-                .single();
-
-            if (error) throw error;
-
-            projectId = data.id;
-        }
-
-        const coverUrl = await saveGallery(projectId);
-
-        const { error: coverError } = await supabaseClient
-            .from("projects")
-            .update({
-                cover_image_url: coverUrl,
-                updated_at: new Date().toISOString()
-            })
-            .eq("id", projectId);
-
-        if (coverError) throw coverError;
-
-        alert(editingId
-            ? "Project updated successfully."
-            : "Project added successfully."
-        );
-
-        resetForm();
-        await loadProjects();
-
-    } catch (error) {
-        console.error(error);
-        message.textContent = "Error: " + error.message;
-    } finally {
-        saveButton.disabled = false;
-        saveButton.textContent = editingId
-            ? "UPDATE PROJECT"
-            : "SAVE PROJECT";
-    }
-});
-
-async function loadGallery(projectId, legacyCoverUrl) {
-    const { data, error } = await supabaseClient
-        .from("project_images")
-        .select("*")
-        .eq("project_id", projectId)
-        .order("sort_order", { ascending: true });
-
-    if (error) throw error;
-
-    galleryItems = (data || []).map(item => ({
-        id: item.id,
-        image_url: item.image_url,
-        storage_path: item.storage_path,
-        file: null,
-        previewUrl: item.image_url,
-        is_cover: item.is_cover,
-        removed: false
-    }));
-
-    if (galleryItems.length === 0 && legacyCoverUrl) {
-        galleryItems.push({
-            id: null,
-            image_url: legacyCoverUrl,
-            storage_path: "",
-            file: null,
-            previewUrl: legacyCoverUrl,
-            is_cover: true,
-            removed: false
-        });
-    }
-
-    renderGallery();
-}
-
-projectList.addEventListener("click", async event => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
-
-    const id = button.dataset.id;
-    const action = button.dataset.action;
-
-    if (action === "edit") {
-        const { data, error } = await supabaseClient
-            .from("projects")
-            .select("*")
-            .eq("id", id)
-            .single();
-
-        if (error) {
-            alert(error.message);
-            return;
-        }
-
-        try {
-            editingId = data.id;
-
-            document.getElementById("title").value = data.title || "";
-            document.getElementById("category").value = data.category || "";
-            document.getElementById("shortDescription").value =
-                data.short_description || "";
-            document.getElementById("description").value =
-                data.description || "";
-            document.getElementById("behanceUrl").value =
-                data.behance_url || "";
-            document.getElementById("status").value = data.status || "draft";
-            document.getElementById("sortOrder").value =
-                data.sort_order ?? 0;
-
-            await loadGallery(data.id, data.cover_image_url);
-
-            document.getElementById("formTitle").textContent =
-                "Edit Project";
-
-            document.getElementById("saveButton").textContent =
-                "UPDATE PROJECT";
-
-            message.textContent = "";
-            openForm();
-
-        } catch (error) {
-            alert("Failed to load gallery: " + error.message);
-        }
-    }
-
-    if (action === "delete") {
-        const confirmed = confirm(
-            "Are you sure you want to delete this project and all its images?"
-        );
-
-        if (!confirmed) return;
-
-        try {
-            const { data: images, error: imageError } = await supabaseClient
-                .from("project_images")
-                .select("storage_path")
-                .eq("project_id", id);
-
-            if (imageError) throw imageError;
-
-            await removeStorageFiles(
-                (images || []).map(image => image.storage_path)
-            );
-
-            const { error } = await supabaseClient
-                .from("projects")
-                .delete()
-                .eq("id", id);
-
-            if (error) throw error;
-
-            alert("Project and its images deleted.");
-            await loadProjects();
-
-        } catch (error) {
-            alert("Delete failed: " + error.message);
-        }
-    }
-});
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-    await supabaseClient.auth.signOut();
-    window.location.href = "admin.html";
-});
-
-// =====================================
-// START DASHBOARD
-// =====================================
-
-async function startDashboard() {
-    const allowed = await checkAdmin();
-
-    if (!allowed) return;
-
-    await loadProjects();
-    await loadProfilePhoto();
-    await loadMusicSettings();
-}
-
+document.getElementById("logoutButton").addEventListener("click",async()=>{await supabaseClient.auth.signOut();location.href="admin.html";});
+async function startDashboard(){if(!await checkAdmin())return;await Promise.all([loadProjects(),loadProfilePhoto(),loadMusicSettings()]);}
 startDashboard();
 </script>
-
 </body>
 </html>
